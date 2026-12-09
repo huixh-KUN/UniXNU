@@ -441,7 +441,10 @@ def verify_tail_call_br(
     if cur < sym_start:
         if 0 <= tracked <= 7:
             return 'leaf_arg'
-        if 'OUTLINED_FUNCTION_' in sym_name and 0 <= tracked <= 17:
+        # LLVM keeps the tail-call target of an outlined function in a callee-saved register
+        # (x19..x28) as well as in an argument register, so the outlined allowance covers 0..28.
+        # x30 and xzr are still rejected above, and verified jump tables are already excluded.
+        if 'OUTLINED_FUNCTION_' in sym_name and 0 <= tracked <= 28:
             return 'outlined_tail_call'
     return None
 
